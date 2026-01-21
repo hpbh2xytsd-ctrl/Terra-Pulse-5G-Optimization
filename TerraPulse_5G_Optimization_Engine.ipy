@@ -1,0 +1,103 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPKBVenwiHcgZkIEwyNZyIS",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/hpbh2xytsd-ctrl/Terra-Pulse-5G-Optimization/blob/main/TerraPulse_5G_Optimization_Engine.ipy\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "fSvKEUKLAJ02",
+        "outputId": "dbb76807-20e1-4999-c199-1e0beea9c63f"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: pulp in /usr/local/lib/python3.12/dist-packages (3.3.0)\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install pulp"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "36d4e1de",
+        "outputId": "39261353-5460-4b40-9b61-29d0e6cc1464"
+      },
+      "source": [
+        "import pulp\n",
+        "\n",
+        "# --- 1. PARAMETRELER (5G Veri Simülasyonu) ---\n",
+        "Musteri_Talebi = 150\n",
+        "Kapasite_A, Kapasite_B = 100, 100\n",
+        "Maliyet_A, Karbon_A = 10, 5    # Kirli ve ucuz hat\n",
+        "Maliyet_B, Karbon_B = 18, 2    # Yeşil ve pahalı hat\n",
+        "Anlik_Karbon_Limiti = 500      # 5G'den gelen dinamik sınır\n",
+        "\n",
+        "# --- 2. MODEL VE DEĞİŞKENLER ---\n",
+        "prob = pulp.LpProblem(\"TerraPulse_Optimization\", pulp.LpMinimize)\n",
+        "x_A = pulp.LpVariable(\"Hat_A\", lowBound=0, upBound=Kapasite_A)\n",
+        "x_B = pulp.LpVariable(\"Hat_B\", lowBound=0, upBound=Kapasite_B)\n",
+        "\n",
+        "# --- 3. AMAÇ FONKSİYONU ---\n",
+        "prob += Maliyet_A * x_A + Maliyet_B * x_B\n",
+        "\n",
+        "# --- 4. KISITLAR ---\n",
+        "prob += x_A + x_B == Musteri_Talebi  # Talep Karşılama\n",
+        "prob += Karbon_A * x_A + Karbon_B * x_B <= Anlik_Karbon_Limiti  # Karbon Sınırı\n",
+        "\n",
+        "# --- 5. ÇÖZÜM ---\n",
+        "prob.solve()\n",
+        "print(f\"Durum: {pulp.LpStatus[prob.status]}\")\n",
+        "print(f\"Hat A Üretimi: {x_A.varValue} | Hat B Üretimi: {x_B.varValue}\")\n",
+        "print(f\"Toplam Maliyet: {pulp.value(prob.objective)} TL\")"
+      ],
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Durum: Optimal\n",
+            "Hat A Üretimi: 66.666667 | Hat B Üretimi: 83.333333\n",
+            "Toplam Maliyet: 2166.6666640000003 TL\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
